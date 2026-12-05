@@ -1,0 +1,107 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  build-python:
+    name: Build Python Service
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/contextship-api
+          tags: |
+            type=sha,prefix=
+            type=ref,event=branch
+            type=raw,value=latest,enable={{is_default_branch}}
+      
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-forge:
+    name: Deploy Forge App
+    runs-on: ubuntu-latest
+    needs: build-python
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Build all frontends
+        run: |
+          for dir in static/frontend static/dashboard static/security-dashboard static/analytics-dashboard; do
+            if [ -d "$dir" ]; then
+              cd "$dir"
+              npm ci
+              npm run build
+              cd ../..
+            fi
+          done
+      
+      - name: Install Forge CLI
+        run: npm install -g @forge/cli
+      
+      - name: Configure Forge credentials
+        run: |
+          mkdir -p ~/.config/@forge
+          cat > ~/.config/@forge/auth.json << EOF
+          {
+            "clientId": "${{ secrets.FORGE_CLIENT_ID }}",
+            "clientSecret": "${{ secrets.FORGE_CLIENT_SECRET }}"
+          }
+          EOF
+      
+      - name: Set Forge variables
+        run: |
+          forge variables set PYTHON_SERVICE_URL ${{ secrets.PYTHON_SERVICE_URL }} --non-interactive
+          forge variables set CONTEXTSHIP_API_KEY ${{ secrets.CONTEXTSHIP_API_KEY }} --non-interactive
+          forge variables set GROQ_API_KEY ${{ secrets.GROQ_API_KEY }} --non-interactive
+          forge variables set OPENAI_API_KEY ${{ secrets.OPENAI_API_KEY }} --non-interactive
+        env:
+          FORGE_CLIENT_ID: ${{ secrets.FORGE_CLIENT_ID }}
+          FORGE_CLIENT_SECRET: ${{ secrets.FORGE_CLIENT_SECRET }}
+      
+      - name: Deploy to Forge
+        run: forge deploy --non-interactive
+        env:
+          FORGE_CLIENT_ID: ${{ secrets.FORGE_CLIENT_ID }}
+          FORGE_CLIENT_SECRET: ${{ secrets.FORGE_CLIENT_SECRET }}

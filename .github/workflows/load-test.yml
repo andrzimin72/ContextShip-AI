@@ -1,1 +1,58 @@
+# .github/workflows/load-test.yml
+name: Load Test
 
+on:
+  schedule:
+    - cron: '0 2 * * 1'  # Weekly on Monday at 2 AM
+  workflow_dispatch:
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r load_tests/requirements.txt
+
+      - name: Start service
+        run: |
+          cd python_service
+          CONTEXTSHIP_API_KEY=test-key python main.py &
+          sleep 10
+
+      - name: Run smoke test
+        run: |
+          cd load_tests
+          MOCK_MODE=true locust -f locustfile.py \
+            --users 10 --spawn-rate 2 --run-time 5m \
+            --csv results --html report.html
+
+      - name: Check results
+        run: |
+          # Fail if error rate > 5% or P95 > 15s
+          python -c "
+          import csv
+          with open('load_tests/results_stats.csv') as f:
+              reader = csv.DictReader(f)
+              for row in reader:
+                  if row['Name'] == 'Aggregated':
+                      error_rate = float(row['Failure Count']) / float(row['Request Count'])
+                      p95 = float(row['95%'])
+                      assert error_rate < 0.05, f'Error rate too high: {error_rate:.1%}'
+                      assert p95 < 15000, f'P95 too slow: {p95}ms'
+                      print(f'✅ Load test passed: error_rate={error_rate:.1%}, p95={p95}ms')
+          "
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-report
+          path: load_tests/report.html

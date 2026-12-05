@@ -1,0 +1,30 @@
+name: ContextShip Digest Processor
+
+on:
+  schedule:
+    # Run every hour at minute 0
+    - cron: '0 * * * *
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  process-digests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get digest-enabled users
+        id: get-users
+        run: |
+          # In production, you'd query your user database for users
+          # with delivery_mode in (daily, weekly).
+          # For now, we'll call an endpoint that returns this list.
+          curl -X POST ${{ secrets.PYTHON_SERVICE_URL }}/smart-notifications/digest/users-with-digest \
+            -H "X-API-Key: ${{ secrets.CONTEXTSHIP_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}' > users.json
+
+      - name: Process digests
+        run: |
+          USER_IDS=$(jq -c '.users' users.json)
+          curl -X POST ${{ secrets.PYTHON_SERVICE_URL }}/smart-notifications/digest/process \
+            -H "X-API-Key: ${{ secrets.CONTEXTSHIP_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"user_ids\": $USER_IDS}"
