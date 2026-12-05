@@ -1,8 +1,8 @@
-# ContextShip Load Tests
+## ContextShip Load Tests
 
 Performance validation suite using Locust.
 
-## Quick Start
+### Quick Start
 
 ```bash
 cd load_tests
