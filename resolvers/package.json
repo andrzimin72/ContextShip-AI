@@ -1,0 +1,13 @@
+{
+  "name": "contextship-resolver",
+  "version": "1.0.0",
+  "description": "ContextShip Forge resolver — proxies invoke() calls to the Python FastAPI service.",
+  "private": true,
+  "type": "module",
+  "main": "proxy.js",
+  "dependencies": {
+    "@forge/resolver": "^1.6.2",
+    "@forge/api": "^4.1.0"
+  },
+  "devDependencies": {}
+}

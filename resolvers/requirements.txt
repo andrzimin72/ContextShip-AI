@@ -1,0 +1,19 @@
+# ==========================================
+# ContextShip Python Backend Dependencies
+# ==========================================
+
+# Core HTTP client
+requests>=2.31.0
+
+# Graph processing (GraphRAG)
+networkx>=3.2.1
+
+# AI/LLM integration
+openai>=1.40.0
+pydantic>=2.8.0
+
+# Production vector database
+pinecone-client>=3.2.0
+
+# Serverless Redis for caching
+upstash-redis>=1.1.0
