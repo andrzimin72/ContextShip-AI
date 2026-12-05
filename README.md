@@ -136,7 +136,7 @@ d) Enterprise Tier: Custom pricing (Unlocks on-premise deployment, SSO/SAML, ded
 Projection: 500 customers in Year 1 → $1.2M ARR. 2,000 customers in Year 2 → $6M ARR.
 
 ### 17.SetUp and QuickStart:
-a) Instructions for using Demonstration Python script, Full-Setup Platform are posted in the directory folder https://github.com/andrzimin72/ContextShip-AI/docs/.
+a) Instructions for using Demonstration Python script, Full-Setup Platform are posted in the directory folder (https://github.com/andrzimin72/ContextShip-AI/tree/main/docs/instructions).
 
 b) For deeper technical details, refer to the companion documents in the directory folder docs/:
 
