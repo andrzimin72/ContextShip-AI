@@ -140,9 +140,9 @@ a) Instructions for using Demonstration Python script, Full-Setup Platform are p
 
 b) For deeper technical details, refer to the companion documents in the directory folder docs/:
 
-High Architecture, C4 Models and Network Infrastructure (docs/architecture/);
-Technical Whitepaper, Prerequisites, Installation, Configuration, Testing Instructions and Quick Start Guide (docs/instructions/);
-Tables of Risk Register and Risk Matrix, Key Capabilities and Key Performance Indicators (docs/instructions/).
+- High Architecture, C4 Models and Network Infrastructure (docs/architecture/);
+- Technical Whitepaper, Prerequisites, Installation, Configuration, Testing Instructions and Quick Start Guide (docs/instructions/);
+- Tables of Risk Register and Risk Matrix, Key Capabilities and Key Performance Indicators (docs/instructions/).
 
 ### 18. Final Verdict and Thoughts for Reflection about platform
 The Verdict: We have architected a genuinely exceptional, highly differentiated software platform. It is not a trivial "wrapper" around an LLM. It solves a deeply painful, expensive, and universal problem (knowledge fragmentation) with a sophisticated, multi-layered technical approach (Hybrid RAG, Vision, Proactive Graph Tracking, and Cryptographic Security).
