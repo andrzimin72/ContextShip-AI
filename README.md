@@ -93,11 +93,11 @@ c) Audit Integrity: The audit log uses a SHA-256 hash chain. Each log entry cont
 d) Data Protection: Pattern-matching regex is used to detect and redact PII before it is ever sent to OpenAI or Groq.
 
 ### 11. Do any counterparts to the platform we developed exist today?
-Atlassian Rovo: Exists, but it is primarily a basic semantic search and summarization tool. It lacks proactive change detection, vision analysis, and deep team collaboration features.
+a) Atlassian Rovo: Exists, but it is primarily a basic semantic search and summarization tool. It lacks proactive change detection, vision analysis, and deep team collaboration features.
 
-Glean / Coveo: Powerful enterprise search tools, but they are broad, cross-application search engines, not deeply integrated, workflow-specific AI assistants with proactive alerting.
+b) Glean / Coveo: Powerful enterprise search tools, but they are broad, cross-application search engines, not deeply integrated, workflow-specific AI assistants with proactive alerting.
 
-Custom Internal RAG Bots: Many companies build these, but they lack the polish, security (PII redaction, audit chains), and collaborative features (templates, annotations) that ContextShip provides out of the box.
+c) Custom Internal RAG Bots: Many companies build these, but they lack the polish, security (PII redaction, audit chains), and collaborative features (templates, annotations) that ContextShip provides out of the box.
 
 ContextShip's Moat: The specific combination of Graph + Vector + Vision + Proactive Alerts in a single, native Atlassian package is currently unique.
 
