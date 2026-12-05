@@ -1,1 +1,15 @@
+# Web framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+python-multipart==0.0.6
 
+# Storage backends
+psycopg2-binary==2.9.9
+
+# AI / ML dependencies
+requests>=2.31.0
+networkx>=3.2.1
+openai>=1.40.0
+pinecone-client>=3.2.0
+upstash-redis>=1.1.0
