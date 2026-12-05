@@ -1,0 +1,12 @@
+# Quick smoke test — verify the system is up
+# Run: locust -f locustfile.py --users 5 --spawn-rate 1 --run-time 2m
+
+users: 5
+spawn_rate: 1
+run_time: 2m
+host: http://localhost:8000
+
+expectations:
+  p95_latency_ms: 2000
+  error_rate_percent: 1
+  requests_per_second: 5

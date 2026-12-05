@@ -1,0 +1,12 @@
+# Find the breaking point
+# Run: locust -f locustfile.py --users 200 --spawn-rate 10 --run-time 15m
+
+users: 200
+spawn_rate: 10
+run_time: 15m
+host: http://localhost:8000
+
+expectations:
+  p95_latency_ms: 15000
+  error_rate_percent: 5
+  requests_per_second: 50

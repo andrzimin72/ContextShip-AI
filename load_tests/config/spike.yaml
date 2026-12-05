@@ -1,0 +1,10 @@
+# Spike test — sudden traffic surge
+# Run with custom script that ramps users up and down
+
+users: 300
+spawn_rate: 30
+run_time: 10m
+host: http://localhost:8000
+
+# Note: Locust doesn't natively support spike patterns.
+# Use the Web UI to manually ramp users: 0 → 300 → 0

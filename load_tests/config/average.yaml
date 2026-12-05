@@ -1,1 +1,12 @@
+# Typical production load
+# Run: locust -f locustfile.py --users 50 --spawn-rate 5 --run-time 10m
 
+users: 50
+spawn_rate: 5
+run_time: 10m
+host: http://localhost:8000
+
+expectations:
+  p95_latency_ms: 8000
+  error_rate_percent: 2
+  requests_per_second: 25
