@@ -1,0 +1,37 @@
+# ============================================================================
+# ContextShip — Coverage Configuration
+# ============================================================================
+# Used by: pytest --cov   (pytest-cov reads .coveragerc automatically)
+# ============================================================================
+
+[run]
+source =
+    resolvers
+    python_service
+branch = True
+omit =
+    */tests/*
+    */test_*.py
+    */__pycache__/*
+    */venv/*
+    */.venv/*
+    */migrations/*
+
+[report]
+precision = 1
+show_missing = True
+skip_empty = True
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    raise NotImplementedError
+    except ImportError
+    pass
+
+[html]
+directory = htmlcov
+
+[xml]
+output = coverage.xml

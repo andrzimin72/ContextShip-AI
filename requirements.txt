@@ -1,0 +1,36 @@
+# ============================================================================
+# ContextShip — Production Dependencies
+# ============================================================================
+# Install with: pip install -r requirements.txt
+
+# Web framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+python-multipart==0.0.6
+
+# HTTP client (for Groq, OpenAI, Slack webhooks)
+requests>=2.31.0
+httpx>=0.24.0
+
+# AI/LLM integration
+openai>=1.40.0
+
+# Graph processing (GraphRAG)
+networkx>=3.2.1
+
+# Production vector database
+pinecone-client>=3.2.0
+
+# Serverless Redis for caching
+upstash-redis>=1.1.0
+
+# Database drivers
+psycopg2-binary==2.9.9  # PostgreSQL
+
+# Timezone support (Python 3.9+ has zoneinfo built-in)
+# For Python < 3.9, uncomment:
+# backports.zoneinfo>=0.2.1
+
+# Utilities
+python-dotenv>=1.0.0    # Load .env files

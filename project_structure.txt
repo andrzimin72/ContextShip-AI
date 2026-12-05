@@ -1,0 +1,153 @@
+context-ship/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                          # Continuous Integration (tests, lint, build)
+│       ├── cd.yml                          # Continuous Deployment (Docker, Forge)
+│       └── load-test.yml                   # Weekly load testing
+│
+├── python_service/
+│   ├── main.py                             # FastAPI service entry point (45 endpoints)
+│   ├── requirements.txt                    # Python production dependencies
+│   ├── Dockerfile                          # Container for deployment
+│   └── .dockerignore                       # Docker build exclusions
+│
+├── resolvers/
+│   ├── handlers/                           # HTTP adapter layer
+│   │   ├── __init__.py
+│   │   ├── collaboration_handlers.py       # Annotations, discussions, templates
+│   │   ├── analytics_handlers.py           # Usage, ROI, predictive
+│   │   ├── security_handlers.py            # PII, audit logs
+│   │   ├── evaluation_handlers.py          # Quality assurance
+│   │   └── smart_notifications_handlers.py # All 5 sub-features
+│   │
+│   ├── collaboration/                      # Collaboration logic package
+│   │   ├── __init__.py
+│   │   ├── annotations.py                  # Team annotations
+│   │   ├── discussions.py                  # Threaded discussions
+│   │   ├── notifications.py                # In-app notifications
+│   │   └── templates.py                    # Shared templates library
+│   │
+│   ├── analytics/                          # Analytics logic package
+│   │   ├── __init__.py
+│   │   ├── usage_analytics.py              # Team/user usage patterns
+│   │   ├── knowledge_gaps.py               # Missing documentation detection
+│   │   ├── trend_analysis.py               # Time-series quality tracking
+│   │   ├── cost_analytics.py               # Cost per team/project
+│   │   ├── roi_calculator.py               # ROI calculation
+│   │   └── predictive.py                   # Forward-looking insights
+│   │
+│   ├── smart_notifications/                # Smart notifications package
+│   │   ├── __init__.py
+│   │   ├── referenced_nodes.py             # Issue ↔ node reference tracking
+│   │   ├── relevance_scorer.py             # Relevance scoring algorithm
+│   │   ├── change_detector.py              # Content change detection
+│   │   ├── preferences.py                  # User notification preferences
+│   │   ├── slack_dispatcher.py             # Slack webhook integration
+│   │   ├── digest.py                       # Digest mode (daily/weekly)
+│   │   ├── staleness.py                    # Staleness alerts
+│   │   ├── events.py                       # Event emitter
+│   │   └── webhooks.py                     # External webhook registry
+│   │
+│   ├── evaluation/                         # Evaluation framework package
+│   │   ├── __init__.py
+│   │   ├── runner.py                       # Test execution engine
+│   │   ├── evaluators.py                   # Evaluation strategies
+│   │   ├── llm_judge.py                    # LLM-as-Judge implementation
+│   │   └── metrics_calc.py                 # Statistical metrics
+│   │
+│   ├── security/                           # Security package
+│   │   ├── __init__.py
+│   │   ├── pii_detector.py                 # PII detection & redaction
+│   │   ├── audit_logger.py                 # Immutable audit trail
+│   │   └── data_residency.py               # Region-aware routing
+│   │
+│   ├── index.py                            # Main pipeline orchestrator (10 steps)
+│   ├── vision.py                           # Multimodal vision analysis
+│   ├── embeddings.py                       # Hybrid search (GraphRAG + Vectors)
+│   ├── actions.py                          # Structured JSON action planning
+│   ├── metrics.py                          # Observability & metrics collection
+│   ├── cache.py                            # Caching layer (Redis/memory)
+│   ├── graph_fetcher.js                    # 🆕 Live Atlassian API integration
+│   └── proxy.js                            # Node.js Forge resolver (45 endpoints)
+│
+├── static/
+│   ├── frontend/                           # Main Jira issue panel (Custom UI)
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── public/
+│   │   │   └── index.html
+│   │   └── src/
+│   │       ├── index.js
+│   │       └── index.jsx                   # Complete UI with all 18 features
+│   │
+│   ├── dashboard/                          # Metrics & Observability dashboard
+│   │   ├── package.json
+│   │   ├── public/index.html
+│   │   └── src/
+│   │       ├── index.js
+│   │       └── MetricsDashboard.jsx
+│   │
+│   ├── security-dashboard/                 # Security & Compliance dashboard
+│   │   ├── package.json
+│   │   ├── public/index.html
+│   │   └── src/
+│   │       ├── index.js
+│   │       └── SecurityDashboard.jsx
+│   │
+│   └── analytics-dashboard/                # Advanced Analytics dashboard
+│       ├── package.json
+│       ├── public/index.html
+│       └── src/
+│           ├── index.js
+│           └── AnalyticsDashboard.jsx
+│
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py                         # Shared fixtures (test client, auth, storage)
+│   ├── README.md                           # How to run tests
+│   ├── test_health.py                      # Health endpoint tests
+│   ├── test_collaboration.py               # Collaboration feature tests
+│   ├── test_smart_notifications.py         # Smart notifications tests (52 tests)
+│   ├── test_security.py                    # Security feature tests
+│   ├── test_analytics.py                   # Analytics feature tests
+│   ├── test_graph_fetcher.py               # 🆕 Live API integration tests
+│   ├── test_e2e_smoke.py                   # End-to-end smoke tests
+│   └── smoke/
+│       └── test_production.py              # Post-deployment smoke tests
+│
+├── load_tests/
+│   ├── locustfile.py                       # Main load test (all personas)
+│   ├── streaming_test.py                   # Focused streaming pipeline test
+│   ├── config/
+│   │   ├── smoke.yaml                      # 5 users, 2 minutes
+│   │   ├── average.yaml                    # 50 users, 10 minutes
+│   │   ├── stress.yaml                     # 200 users, 15 minutes
+│   │   ├── soak.yaml                       # 30 users, 60 minutes
+│   │   └── spike.yaml                      # Ramp 0→300→0 in 10 minutes
+│   ├── README.md
+│   └── requirements.txt
+│
+├── docs/
+│   ├── architecture/                       # C4 model diagrams + 12 critical flow diagrams
+│   ├── instructions/                       # SetUp + Production deployment guide + Comprehensive test guide
+│   └── presentation/                       # Review + Presentation + Executive Summary
+│
+├── manifest.yml                            # Atlassian Forge app manifest
+├── pytest.ini                              # Pytest configuration
+├── requirements.txt                        # Python production dependencies
+├── requirements-dev.txt                    # Development dependencies
+├── requirements-test.txt                   # Test dependencies
+├── .env                                    # Local environment variables (gitignored)
+├── .env.example                            # Environment variables template
+├── .gitignore                              # Git ignore rules
+├── .dockerignore                           # Docker ignore rules
+├── Makefile                                # Developer commands
+├── environment.sh                          # Environment setup script
+├── project_structure.txt                   # This file
+├── demo.py                                 # Automated demo script
+├── README.md                               # Project documentation
+├── CHANGELOG.md                            # Version history
+├── LICENSE                                 # License file
+├── CONTRIBUTING.md                         # Contribution guidelines
+└── fly.toml                                # Fly.io deployment config (optional)

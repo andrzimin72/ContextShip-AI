@@ -1,0 +1,344 @@
+# ============================================================================
+# ContextShip — Fly.io Deployment Configuration
+# ============================================================================
+#
+# This file configures the deployment of the ContextShip Python FastAPI service
+# to Fly.io. It defines the app identity, build process, runtime environment,
+# HTTP service configuration, health checks, and VM sizing.
+#
+# IMPORTANT: Secrets (API keys, tokens) are NOT stored here.
+#            Use `fly secrets set` to manage sensitive values.
+#
+# Documentation: https://fly.io/docs/reference/configuration/
+# ============================================================================
+
+# ============================================================================
+# APP METADATA
+# ============================================================================
+# The unique name of your Fly app. Must be globally unique.
+# Change this to match your organization (e.g., "contextship-api-acme")
+app = 'contextship-api'
+
+# Primary region for deployment. Choose closest to your users.
+# Options: iad (Washington DC), lax (Los Angeles), lhr (London),
+#          fra (Frankfurt), nrt (Tokyo), syd (Sydney), etc.
+primary_region = 'iad'
+
+# Enable experimental features (if needed)
+# experimental = { auto_rollback = true }
+
+# ============================================================================
+# BUILD CONFIGURATION
+# ============================================================================
+[build]
+  # Use the pre-built Docker image from GitHub Container Registry
+  # (built by the CD workflow in .github/workflows/cd.yml)
+  image = 'ghcr.io/YOUR_ORG/contextship/contextship-api:latest'
+
+  # Alternative: Build from Dockerfile locally (uncomment if not using GHCR)
+  # dockerfile = "python_service/Dockerfile"
+
+  # Build arguments (if needed)
+  # [build.args]
+  #   PYTHON_VERSION = "3.11"
+
+# ============================================================================
+# DEPLOY STRATEGY
+# ============================================================================
+[deploy]
+  # Release command runs before new instances start.
+  # Use this for database migrations, cache warming, etc.
+  # release_command = "python main.py migrate"
+
+  # Strategy: 'rolling' (default) or 'immediate' or 'bluegreen'
+  strategy = "rolling"
+
+  # Wait for health checks to pass before considering deploy successful
+  # (default: true)
+
+# ============================================================================
+# ENVIRONMENT VARIABLES (Non-Secret Configuration)
+# ============================================================================
+# These are safe to commit — they don't contain sensitive data.
+# For secrets (API keys), use: fly secrets set KEY=value
+[env]
+  # Server configuration
+  HOST = "0.0.0.0"
+  PORT = "8000"
+
+  # Storage backend: 'sqlite' for dev, 'postgres' for production
+  STORAGE_BACKEND = "postgres"
+
+  # Logging
+  LOG_LEVEL = "info"
+
+  # Graph data source (live in production)
+  USE_MOCK_DATA = "false"
+
+  # Automation confidence threshold
+  AUTOMATION_CONFIDENCE_THRESHOLD = "0.80"
+
+  # PII detection (always enabled in production)
+  PII_DETECTION_ENABLED = "true"
+  PII_REDACTION_STRATEGY = "placeholder"
+
+  # Audit logging (always enabled in production)
+  AUDIT_LOGGING_ENABLED = "true"
+  AUDIT_RETENTION_DAYS = "90"
+  AUDIT_HASH_CHAIN_ENABLED = "true"
+
+  # Analytics defaults
+  AVG_DEVELOPER_HOURLY_RATE_USD = "75.00"
+  HIGH_QUALITY_THRESHOLD = "0.7"
+  MEDIUM_QUALITY_THRESHOLD = "0.4"
+
+  # Smart notifications defaults
+  DEFAULT_DELIVERY_MODE = "immediate"
+  DEFAULT_DIGEST_TIME = "09:00"
+  DEFAULT_TIMEZONE = "UTC"
+
+  # Evaluation framework
+  JUDGE_MODEL = "gpt-4o"
+  JUDGE_BASE_URL = "https://api.openai.com/v1"
+
+  # Vector database
+  PINECONE_ENVIRONMENT = "us-east-1"
+  PINECONE_INDEX_NAME = "contextship"
+
+# ============================================================================
+# HTTP SERVICE CONFIGURATION
+# ============================================================================
+[http_service]
+  # Internal port the app listens on (matches Dockerfile EXPOSE)
+  internal_port = 8000
+
+  # Force HTTPS for all traffic (required for security)
+  force_https = true
+
+  # Auto-stop machines when idle (saves costs for dev/staging)
+  # Set to false for production to avoid cold starts
+  auto_stop_machines = "stop"
+
+  # Auto-start machines when traffic arrives
+  auto_start_machines = true
+
+  # Minimum machines always running (for production reliability)
+  # Set to 1+ for production, 0 for dev
+  min_machines_running = 1
+
+  # Process group (default is "app")
+  # processes = ["app"]
+
+  # ========================================================================
+  # HTTP CHECKS (for load balancer health)
+  # ========================================================================
+  [[http_service.checks]]
+    # Health check endpoint (defined in main.py)
+    path = "/health"
+
+    # Check every 30 seconds
+    interval = "30s"
+
+    # Timeout for each check
+    timeout = "10s"
+
+    # Grace period on startup (allow time for app to initialize)
+    grace_period = "15s"
+
+    # HTTP method
+    method = "GET"
+
+    # Expected status code
+    # (2xx is default, but being explicit)
+
+    # TLS skip verify (only if using internal self-signed certs)
+    # tls_skip_verify = false
+
+    # Headers to include in health check
+    [http_service.checks.headers]
+      User-Agent = "fly-healthcheck/1.0"
+
+  # ========================================================================
+  # CONCURRENCY SETTINGS
+  # ========================================================================
+  [http_service.concurrency]
+    # Soft limit: start new machines when this many requests are in flight
+    type = "requests"
+    hard_limit = 250
+    soft_limit = 200
+
+  # ========================================================================
+  # TIMEOUTS
+  # ========================================================================
+  # Important: Must be > Forge's 25s timeout to handle long AI pipelines
+  [http_service.timeouts]
+    # Time to wait for response from backend
+    # Set higher than your slowest endpoint (full pipeline ~15s)
+    response = "60s"
+
+# ============================================================================
+# TCP SERVICE (Optional — for direct TCP access if needed)
+# ============================================================================
+# Uncomment if you need direct TCP access (e.g., for database connections)
+# [[services]]
+#   protocol = "tcp"
+#   internal_port = 5432
+#   processes = ["app"]
+
+# ============================================================================
+# VM CONFIGURATION
+# ============================================================================
+# Size your VMs based on workload. ContextShip needs:
+#   - CPU: For AI pipeline processing (Groq streaming, PII scanning)
+#   - Memory: For caching graph data and handling concurrent requests
+[[vm]]
+  # CPU type: 'shared' (cost-effective) or 'performance' (dedicated)
+  cpu_kind = "shared"
+
+  # Number of vCPUs (shared CPUs are fractional)
+  cpus = 2
+
+  # Memory in MB. ContextShip needs at least 512MB, 1024MB recommended.
+  memory_mb = 1024
+
+  # Alternative: Use a named size (uncomment one)
+  # size = "shared-cpu-2x"    # 2 shared CPUs, 4GB RAM
+  # size = "performance-1x"   # 1 dedicated CPU, 2GB RAM
+  # size = "performance-2x"   # 2 dedicated CPUs, 4GB RAM
+
+  # GPU configuration (if using local AI models — not needed for Groq/OpenAI)
+  # [vm.gpu_kind]
+  #   kind = "a100-pcie-40gb"
+  #   count = 1
+
+# ============================================================================
+# MOUNTS (Persistent Storage)
+# ============================================================================
+# Uncomment for SQLite dev mode (not needed for production with Postgres)
+# [[mounts]]
+#   source = "contextship_data"
+#   destination = "/app/data"
+#   initial_size_gb = 1
+#   auto_extend_size_gb = 1
+#   snapshot_retention = 7
+
+# ============================================================================
+# METRICS & OBSERVABILITY
+# ============================================================================
+[metrics]
+  # Port where Prometheus metrics are exposed
+  port = 9091
+
+  # Path for metrics endpoint
+  path = "/metrics"
+
+  # Metrics collection interval
+  # interval = "30s"
+
+# ============================================================================
+# STATIC ASSETS (Optional — if serving frontend directly)
+# ============================================================================
+# Not needed for ContextShip — frontend is served via Forge Custom UI.
+# Uncomment if you want to serve a status page or docs site.
+# [[statics]]
+#   guest_path = "/app/static"
+#   url_prefix = "/static"
+
+# ============================================================================
+# FILES (Mount local files into the container)
+# ============================================================================
+# Uncomment to mount local files (e.g., custom CA certs)
+# [[files]]
+#   guest_path = "/etc/ssl/certs/custom-ca.pem"
+#   source = "./certs/custom-ca.pem"
+
+# ============================================================================
+# PROCESSES (Multi-process apps)
+# ============================================================================
+# If you need separate worker processes (e.g., for digest cron)
+# [processes]
+#   app = "gunicorn main:app --worker-class uvicorn.workers.UvicornWorker --workers 4 --bind 0.0.0.0:8000"
+#   worker = "python -m contextship.cron_worker"
+
+# ============================================================================
+# PRIMARY REGION (Override)
+# ============================================================================
+# If you need different regions for different process groups
+# [primary_region]
+#   app = "iad"
+#   worker = "lhr"
+
+# ============================================================================
+# SWAP (Optional — for memory-intensive workloads)
+# ============================================================================
+# Uncomment to add swap space
+# [swap]
+#   size_mb = 512
+
+# ============================================================================
+# AUTOSCALING (Optional — for production traffic spikes)
+# ============================================================================
+# Uncomment to enable autoscaling based on metrics
+# [autoscaling]
+#   enabled = true
+#   min_machines = 1
+#   max_machines = 5
+#   metrics = ["cpu", "memory"]
+#   target_cpu_percent = 70
+#   target_memory_percent = 80
+
+# ============================================================================
+# RESTART POLICY
+# ============================================================================
+# Controls how machines restart after crashes or deployments
+[[restart]]
+  policy = "on-failure"
+
+  # Maximum number of restart attempts within the interval
+  max_retries = 5
+
+  # Interval for counting retries
+  retry_interval = "60s"
+
+# ============================================================================
+# CHECKS (Advanced health checks beyond HTTP)
+# ============================================================================
+# Additional TCP check (if needed for internal services)
+# [[checks]]
+#   name = "tcp_check"
+#   type = "tcp"
+#   port = 8000
+#   interval = "15s"
+#   timeout = "5s"
+#   grace_period = "10s"
+
+# ============================================================================
+# SERVICES (Advanced — for custom service definitions)
+# ============================================================================
+# Most apps don't need this — http_service covers 95% of cases.
+# Uncomment only if you need custom load balancing or service discovery.
+# [[services]]
+#   protocol = "tcp"
+#   internal_port = 8000
+#   auto_stop_machines = false
+#   auto_start_machines = true
+#   min_machines_running = 1
+#
+#   [[services.ports]]
+#     port = 443
+#     handlers = ["tls", "http"]
+#
+#   [[services.ports]]
+#     port = 80
+#     handlers = ["http"]
+#
+#   [[services.http_checks]]
+#     interval = "30s"
+#     timeout = "10s"
+#     grace_period = "15s"
+#     method = "GET"
+#     path = "/health"
+
+# ============================================================================
+# END OF CONFIGURATION
+# ============================================================================

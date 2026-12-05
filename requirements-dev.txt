@@ -1,0 +1,28 @@
+# ============================================================================
+# ContextShip — Development Dependencies
+# ============================================================================
+# Install with: pip install -r requirements-dev.txt
+# These are for local development only, not needed in production.
+
+# Code formatting and linting
+ruff>=0.1.0               # Fast Python linter (replaces flake8, isort, black)
+black>=23.0.0             # Code formatter (optional if using ruff format)
+isort>=5.12.0             # Import sorter (optional if using ruff)
+
+# Type checking
+mypy>=1.5.0               # Static type checker
+types-requests>=2.31.0    # Type stubs for requests
+types-python-dateutil>=2.8.19  # Type stubs for dateutil
+
+# Pre-commit hooks
+pre-commit>=3.4.0         # Git pre-commit hook framework
+
+# Development server
+watchdog>=3.0.0           # File system monitoring for auto-reload
+
+# Documentation
+mkdocs>=1.5.0             # Documentation generator
+mkdocs-material>=9.4.0    # Material theme for MkDocs
+
+# Debugging
+ipython>=8.0.0            # Enhanced interactive Python shell

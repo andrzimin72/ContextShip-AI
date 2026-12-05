@@ -1,0 +1,27 @@
+# ============================================================================
+# ContextShip — Test Dependencies
+# ============================================================================
+# Install with: pip install -r requirements-test.txt
+
+# Test runner
+pytest>=7.4.0
+pytest-asyncio>=0.21.0    # Async test support for FastAPI
+
+# FastAPI test client (uses httpx under the hood)
+httpx>=0.24.0
+
+# Mocking
+pytest-mock>=3.11.0       # Pytest plugin for mocking
+responses>=0.23.0         # Mock HTTP requests to external APIs
+
+# Time manipulation (for digest scheduling tests)
+freezegun>=1.2.0          # Freeze time in tests
+
+# Coverage reporting
+pytest-cov>=4.1.0         # Coverage plugin for pytest
+
+# Test data generation
+faker>=19.0.0             # Generate fake data for tests
+
+# Performance testing (optional)
+# locust>=2.15.0          # Load testing tool

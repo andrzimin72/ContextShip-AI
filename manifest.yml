@@ -1,0 +1,165 @@
+# ============================================================================
+# ContextShip — Atlassian Forge App Manifest
+# ============================================================================
+#
+# Architecture:
+#   Frontend (Custom UI, React)
+#       ↓ invoke()
+#   Forge Node.js Resolver (proxy.js)
+#       ↓ HTTP POST with X-API-Key + X-Forge-Context
+#   External Python Service (FastAPI on your infrastructure)
+#       ↓
+#   AI Providers, Vector DB, Cache, Storage
+#
+# Features (18 total):
+#   1.  Hybrid Search (GraphRAG + Vectors)
+#   2.  Multimodal AI (Vision)
+#   3.  Streaming Responses
+#   4.  Structured JSON Actions
+#   5.  AI Observability
+#   6.  Fine-Tuning Feedback Loop
+#   7.  Performance & Scalability
+#   8.  Automated Evaluation Framework
+#   9.  Security Hardening (PII + Audit)
+#   10. Advanced Analytics (Phase 1 + 2 + 3)
+#   11. Collaboration Phase 1 (Annotations, Discussions, Notifications)
+#   12. Collaboration Phase 2 (Templates Library)
+#   13. Forge Architecture (Node proxy + Python service)
+#   14. Smart Notifications — Change Detection
+#   15. Smart Notifications — Slack Webhooks
+#   16. Smart Notifications — Digest Mode
+#   17. Smart Notifications — Staleness Alerts
+#   18. Smart Notifications — External Webhooks
+#
+# ============================================================================
+
+modules:
+  # --------------------------------------------------------------------------
+  # Jira Issue Panel — the main ContextShip experience
+  # --------------------------------------------------------------------------
+  jira:issuePanel:
+    - key: context-ship-panel
+      resource: main
+      resolver:
+        function: api-resolver
+      title: ContextShip
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      viewportSize: medium
+
+  # --------------------------------------------------------------------------
+  # Confluence Macros — dashboards for engineering leadership
+  # --------------------------------------------------------------------------
+  confluence:macro:
+    - key: context-ship-metrics
+      resource: dashboard
+      resolver:
+        function: api-resolver
+      title: ContextShip Metrics Dashboard
+      description: AI observability, pipeline latency, and retrieval quality.
+
+    - key: context-ship-eval
+      resource: dashboard
+      resolver:
+        function: api-resolver
+      title: ContextShip Evaluation Dashboard
+      description: Automated quality assurance and regression detection.
+
+    - key: context-ship-security
+      resource: security-dashboard
+      resolver:
+        function: api-resolver
+      title: ContextShip Security Dashboard
+      description: PII detection, audit logging, and hash-chain integrity.
+
+    - key: context-ship-analytics
+      resource: analytics-dashboard
+      resolver:
+        function: api-resolver
+      title: ContextShip Analytics Dashboard
+      description: Usage, knowledge gaps, trends, ROI, and predictive insights.
+
+  # --------------------------------------------------------------------------
+  # Functions — a single Node.js resolver that proxies to the Python service
+  # --------------------------------------------------------------------------
+  function:
+    - key: api-resolver
+      handler: proxy.run
+      runtime:
+        name: nodejs22.x
+      memoryMB: 512
+      timeoutSeconds: 25
+
+# --------------------------------------------------------------------------
+# Frontend resources — each is a separate Custom UI build
+# --------------------------------------------------------------------------
+resources:
+  - key: main
+    path: static/frontend/build
+    tunnel:
+      port: 3000
+
+  - key: dashboard
+    path: static/dashboard/build
+    tunnel:
+      port: 3001
+
+  - key: security-dashboard
+    path: static/security-dashboard/build
+    tunnel:
+      port: 3002
+
+  - key: analytics-dashboard
+    path: static/analytics-dashboard/build
+    tunnel:
+      port: 3003
+
+# --------------------------------------------------------------------------
+# Permissions
+# --------------------------------------------------------------------------
+permissions:
+  scopes:
+    # Jira — read issues, comments, attachments; write for auto-create action
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+
+    # Confluence — read pages, ADRs, attachments
+    - read:confluence-content.all
+
+    # Bitbucket — read repositories, pull requests (for future integration)
+    - read:bitbucket
+
+    # Forge Storage — for metrics, audit logs, collaboration data, templates
+    - storage:app
+
+  # External domains the Node resolver is allowed to call
+  external:
+    fetch:
+      backend:
+        # Your external Python AI service (required)
+        - https://api.contextship.your-domain.com
+
+        # AI providers (used by the Python service)
+        - https://api.groq.com
+        - https://api.openai.com
+        # - https://openrouter.ai
+        # - https://api.together.xyz
+        # - https://api.cohere.com
+        # - https://api.voyageai.com
+
+        # Vector database
+        - https://*.pinecone.io
+
+        # Serverless cache
+        - https://*.upstash.io
+
+        # Slack webhooks (for notifications)
+        - https://hooks.slack.com
+
+# --------------------------------------------------------------------------
+# App identity
+# --------------------------------------------------------------------------
+app:
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_YOUR_APP_ID
+  runtime:
+    name: nodejs22.x

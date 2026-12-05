@@ -1,0 +1,22 @@
+app = 'contextship-api-dev'
+primary_region = 'iad'
+
+[build]
+  image = 'ghcr.io/YOUR_ORG/contextship/contextship-api:latest'
+
+[env]
+  STORAGE_BACKEND = "sqlite"
+  DATABASE_URL = "sqlite:///./contextship.db"
+  USE_MOCK_DATA = "true"
+  LOG_LEVEL = "debug"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  min_machines_running = 0  # Scale to zero when idle
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512  # Minimal for dev
