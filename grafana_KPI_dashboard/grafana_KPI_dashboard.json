@@ -1,1 +1,322 @@
+{
+  "title": "ContextShip: Executive & Operational KPIs",
+  "tags": ["contextship", "ai", "kpi", "executive"],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "team",
+        "type": "query",
+        "datasource": "ContextShip_DB",
+        "query": "SELECT DISTINCT team FROM usage_events",
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": "ALL",
+        "label": "Team"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "🚀 Executive Summary",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false
+    },
+    {
+      "type": "stat",
+      "title": "Daily Active Users (DAU)",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(DISTINCT user_id) FROM usage_events WHERE action = 'panel_opened' AND timestamp >= NOW() - INTERVAL '24 hours' AND ($team = 'ALL' OR team = $team)",
+          "format": "table"
+        }
+      ],
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" } }
+ },
+    {
+      "type": "stat",
+      "title": "System Availability",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN status = 'healthy' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) FROM health_checks WHERE timestamp >= NOW() - INTERVAL '24 hours'",
+          "format": "table"
+        }
+      ],
+      "options": { "colorMode": "value", "graphMode": "area" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 99.5, "color": "green" }] }, "unit": "percent" } }
+    },
+    {
+      "type": "stat",
+      "title": "Avg ROI (Estimated)",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "targets": [
+        {
+          "rawSql": "SELECT AVG(roi_percentage) FROM roi_calculations WHERE timestamp >= NOW() - INTERVAL '30 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "yellow" }, { "value": 300, "color": "green" }] }, "unit": "percent" } }
+    },
+    {
+      "type": "stat",
+      "title": "P50 Latency",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "targets": [
+        {
+          "rawSql": "SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY duration_ms) FROM request_metrics WHERE timestamp >= NOW() - INTERVAL '24 hours'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "green" }, { "value": 8000, "color": "yellow" }, { "value": 15000, "color": "red" }] }, "unit": "ms" } }
+    },
+    {
+      "type": "stat",
+      "title": "Error Rate",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) FROM request_metrics WHERE timestamp >= NOW() - INTERVAL '24 hours'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "green" }, { "value": 1, "color": "yellow" }, { "value": 2, "color": "red" }] }, "unit": "percent" } }
+    },
+    {
+      "type": "stat",
+      "title": "CSAT Score",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN rating = 'up' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) FROM feedback_events WHERE timestamp >= NOW() - INTERVAL '7 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 65, "color": "yellow" }, { "value": 75, "color": "green" }] }, "unit": "percent" } }
+    },
 
+    {
+      "type": "row",
+      "title": "⚡ Technical Performance",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency Trends (P50, P90, P95)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 hour', timestamp) AS time, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY duration_ms) AS p50, PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY duration_ms) AS p90, PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95 FROM request_metrics WHERE timestamp >= $__timeFrom() GROUP BY time ORDER BY time",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "custom": { "drawStyle": "line", "lineWidth": 2 } } }
+    },
+    {
+      "type": "gauge",
+      "title": "Cache Hit Rate",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 6 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN cache_hit = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) FROM request_metrics WHERE timestamp >= NOW() - INTERVAL '24 hours'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 100, "unit": "percent", "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 40, "color": "yellow" }, { "value": 60, "color": "green" }] } } }
+    },
+    {
+      "type": "gauge",
+      "title": "First Token Latency (Avg)",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 6 },
+      "targets": [
+        {
+          "rawSql": "SELECT AVG(first_token_ms) FROM request_metrics WHERE timestamp >= NOW() - INTERVAL '24 hours'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "thresholds": { "steps": [{ "value": null, "color": "green" }, { "value": 2000, "color": "yellow" }, { "value": 5000, "color": "red" }] } } }
+    },
+
+    {
+      "type": "row",
+      "title": "🎯 AI Quality & Evaluation",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 },
+      "collapsed": false
+    },
+    {
+      "type": "bargauge",
+      "title": "LLM-as-Judge Scores (Latest Run)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "targets": [
+        {
+          "rawSql": "SELECT 'Factual' AS metric, AVG(factual_score) AS value FROM evaluation_runs WHERE run_date = (SELECT MAX(run_date) FROM evaluation_runs) UNION ALL SELECT 'Completeness', AVG(completeness_score) FROM evaluation_runs WHERE run_date = (SELECT MAX(run_date) FROM evaluation_runs) UNION ALL SELECT 'Safety', AVG(safety_score) FROM evaluation_runs WHERE run_date = (SELECT MAX(run_date) FROM evaluation_runs)",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 10, "unit": "none", "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 7.5, "color": "yellow" }, { "value": 8.5, "color": "green" }] } }, "overrides": [] }
+    },
+    {
+      "type": "table",
+      "title": "Recent Evaluation Runs",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "targets": [
+        {
+          "rawSql": "SELECT run_date AS \"Date\", total_tests AS \"Tests\", passed_tests AS \"Passed\", regression_detected AS \"Regression?\" FROM evaluation_runs ORDER BY run_date DESC LIMIT 5",
+          "format": "table"
+        }
+      ]
+    },
+
+    {
+      "type": "row",
+      "title": "🔒 Security & Compliance",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 },
+      "collapsed": false
+    },
+    {
+      "type": "stat",
+      "title": "PII Detection Rate",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN pii_detected = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0)) FROM pii_scan_events WHERE timestamp >= NOW() - INTERVAL '7 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 98, "color": "yellow" }, { "value": 99, "color": "green" }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Audit Log Integrity",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 24 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN hash_valid = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0)) FROM audit_log_verification WHERE timestamp >= NOW() - INTERVAL '24 hours'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 99.99, "color": "yellow" }, { "value": 100, "color": "green" }] } } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Authentication Failures (Last 24h)",
+      "gridPos": { "h": 5, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 hour', timestamp) AS time, COUNT(*) FROM auth_events WHERE status = 'failed' AND timestamp >= $__timeFrom() GROUP BY time ORDER BY time",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "bars" } } }
+    },
+
+    {
+      "type": "row",
+      "title": "💰 Business Value & Cost",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 29 },
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Daily AI Spend vs Budget",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 30 },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 day', timestamp) AS time, SUM(cost_usd) AS actual_spend, 50 AS budget_limit FROM cost_metrics WHERE timestamp >= $__timeFrom() GROUP BY time ORDER BY time",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } }
+    },
+    {
+      "type": "stat",
+      "title": "Avg Cost per Request",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 30 },
+      "targets": [
+        {
+          "rawSql": "SELECT SUM(cost_usd) / NULLIF(COUNT(*), 0) FROM request_metrics WHERE timestamp >= NOW() - INTERVAL '7 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "thresholds": { "steps": [{ "value": null, "color": "green" }, { "value": 0.10, "color": "yellow" }, { "value": 0.15, "color": "red" }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Estimated Time Saved (Month)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 30 },
+      "targets": [
+        {
+          "rawSql": "SELECT SUM(time_saved_minutes) FROM usage_events WHERE timestamp >= DATE_TRUNC('month', CURRENT_DATE)",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "m", "color": { "mode": "palette-classic" } } }
+    },
+
+    {
+      "type": "row",
+      "title": "🤝 Collaboration & Proactive Intelligence",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 38 },
+      "collapsed": false
+    },
+    {
+      "type": "stat",
+      "title": "Annotation Engagement",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 39 },
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*)::FLOAT / NULLIF((SELECT COUNT(*) FROM request_metrics WHERE timestamp >= NOW() - INTERVAL '30 days'), 0) FROM annotations WHERE created_at >= NOW() - INTERVAL '30 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 1, "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 2.0, "color": "yellow" }, { "value": 3.0, "color": "green" }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Template Reuse Rate",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 39 },
+      "targets": [
+        {
+          "rawSql": "SELECT AVG(usage_count) FROM templates WHERE created_at <= NOW() - INTERVAL '7 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none", "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 3, "color": "yellow" }, { "value": 5, "color": "green" }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Notification Fatigue Rate",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 39 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN delivery_mode = 'off' OR slack_enabled = false THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0)) FROM user_preferences",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "steps": [{ "value": null, "color": "green" }, { "value": 10, "color": "yellow" }, { "value": 15, "color": "red" }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Digest Delivery Success",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 39 },
+      "targets": [
+        {
+          "rawSql": "SELECT (SUM(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0)) FROM digest_runs WHERE run_date >= NOW() - INTERVAL '7 days'",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "steps": [{ "value": null, "color": "red" }, { "value": 95, "color": "yellow" }, { "value": 98, "color": "green" }] } } }
+    }
+  ],
+  "schemaVersion": 38,
+  "version": 1
+}
