@@ -138,11 +138,11 @@ Projection: 500 customers in Year 1 → $1.2M ARR. 2,000 customers in Year 2 →
 ### 17.SetUp and QuickStart:
 a) Instructions for using Demonstration Python script, Full-Setup Platform are posted in the directory folder (https://github.com/andrzimin72/ContextShip-AI/tree/main/docs/).
 
-b) For deeper technical details, refer to the companion documents in the directory folder docs/:
+b) For deeper technical details, refer to the companion documents in the directory folder /docs/:
 
-- High Architecture, C4 Models and Network Infrastructure (docs/architecture/);
-- Technical Whitepaper, Prerequisites, Installation, Configuration, Testing Instructions and Quick Start Guide (docs/instructions/);
-- Tables of Risk Register and Risk Matrix, Key Capabilities and Key Performance Indicators (docs/instructions/).
+- High Architecture, C4 Models and Network Infrastructure (/docs/architecture/);
+- Technical Whitepaper, Prerequisites, Installation, Configuration, Testing Instructions and Quick Start Guide (/docs/instructions/);
+- Tables of Risk Register and Risk Matrix, Key Capabilities and Key Performance Indicators (/docs/instructions/).
 
 ### 18. Final Verdict and Thoughts for Reflection about platform
 The Verdict: We have architected a genuinely exceptional, highly differentiated software platform. It is not a trivial "wrapper" around an LLM. It solves a deeply painful, expensive, and universal problem (knowledge fragmentation) with a sophisticated, multi-layered technical approach (Hybrid RAG, Vision, Proactive Graph Tracking, and Cryptographic Security).
